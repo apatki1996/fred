@@ -97,11 +97,47 @@ export class MDNAboutTabs extends LitElement {
         });
       };
 
+      const handleKeydown = (/** @type {KeyboardEvent} */ e) => {
+        let newIndex = -1;
+        switch (e.key) {
+          case "ArrowLeft":
+            newIndex = i === 0 ? tabs.length - 1 : i - 1;
+            break;
+          case "ArrowRight":
+            newIndex = i === tabs.length - 1 ? 0 : i + 1;
+            break;
+          case "Home":
+            newIndex = 0;
+            break;
+          case "End":
+            newIndex = tabs.length - 1;
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+        const newTab = tabs[newIndex];
+        if (!(newTab instanceof HTMLElement)) {
+          return;
+        }
+        if (newTab.dataset.panelId) {
+          globalThis.location.hash = newTab.dataset.panelId;
+        }
+        this.active_index = newIndex;
+        this.updateComplete.then(() => newTab.focus());
+      };
+
       // @ts-expect-error
       tabEl.removeEventListener("click", tabEl.__handleClick);
       tabEl.addEventListener("click", handleClick);
       // @ts-expect-error
       tabEl.__handleClick = handleClick;
+
+      // @ts-expect-error
+      tabEl.removeEventListener("keydown", tabEl.__handleKeydown);
+      tabEl.addEventListener("keydown", handleKeydown);
+      // @ts-expect-error
+      tabEl.__handleKeydown = handleKeydown;
     }
 
     for (const [i, panelEl] of panels.entries()) {
@@ -122,7 +158,7 @@ export class MDNAboutTabs extends LitElement {
   render() {
     return html`
       <div class="tablist-wrapper">
-        <div class="tablist">
+        <div class="tablist" role="tablist">
           <slot name="tab"></slot>
         </div>
       </div>
